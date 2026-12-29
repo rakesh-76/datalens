@@ -1,6 +1,7 @@
 import pandas as pd
 import streamlit as st
 
+from datalens import qa_section
 from datalens.pipeline.charts import starter_charts
 from datalens.pipeline.load import LoadError, list_sheets, load_table
 from datalens.pipeline.profile import column_summary, profile
@@ -79,3 +80,5 @@ if uploaded:
         columns = st.columns(2)
         for index, figure in enumerate(figures):
             columns[index % 2].plotly_chart(figure, key=f"starter_{index}")
+
+    qa_section.render(df, f"{uploaded.file_id}:{sheet}")
