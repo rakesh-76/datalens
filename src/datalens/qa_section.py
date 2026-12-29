@@ -1,10 +1,13 @@
 """The question box and answers."""
 import os
+import re
 
 import streamlit as st
 
 from datalens.llm.client import LLMError, generate
+from datalens.pipeline.anomaly import METHOD, extreme_values, unusual_rows
 from datalens.pipeline.charts import result_chart
+from datalens.pipeline.insights import compute_facts, summarise
 from datalens.pipeline.query import QueryError, ask, suggest_questions
 
 MAX_QUESTIONS = 30  # per session, to protect the free quota
@@ -19,12 +22,28 @@ def _secret(name: str) -> str | None:
         return None
 
 
+ANOMALY_WORDS = re.compile(r"\b(unusual|anomal\w*|outliers?)\b", re.IGNORECASE)
+INSIGHT_WORDS = re.compile(r"\b(insights?|key findings)\b", re.IGNORECASE)
+
+
 def _answer(df, question: str) -> dict:
+    if ANOMALY_WORDS.search(question):  # runs locally, no LLM call
+        return {"extremes": extreme_values(df), "unusual": unusual_rows(df)}
     used = st.session_state.get("questions_used", 0)
     if used >= MAX_QUESTIONS:
         return {"error": "Question limit reached for this session."}
     st.session_state.questions_used = used + 1
     gemini, groq = _secret("GEMINI_API_KEY"), _secret("GROQ_API_KEY")
+    if INSIGHT_WORDS.search(question):
+        facts = compute_facts(df)
+        try:
+            with st.spinner("Writing insights..."):
+                items, provider = summarise(facts, lambda p: generate(p, gemini, groq))
+        except LLMError as error:
+            return {"error": f"The AI service is unavailable ({error})"}
+        except (ValueError, KeyError, TypeError):
+            return {"error": "The AI reply couldn't be read. Please try again."}
+        return {"insights": items, "facts": facts, "provider": provider}
     try:
         with st.spinner("Working out the answer..."):
             return {"answer": ask(df, question, lambda p: generate(p, gemini, groq))}
@@ -32,6 +51,21 @@ def _answer(df, question: str) -> dict:
         return {"error": f"The AI service is unavailable ({error})"}
     except QueryError:
         return {"error": "I couldn't build a working query. Try rephrasing the question."}
+
+
+def _show_anomalies(outcome: dict):
+    for title, table in (("Extreme values", outcome["extremes"]),
+                         ("Unusual combinations", outcome["unusual"])):
+        st.markdown(f"**{title}**")
+        if table.empty:
+            st.write("None found.")
+        else:
+            st.dataframe(table.head(100), hide_index=True)
+            if len(table) > 100:
+                st.caption(f"Showing 100 of {len(table):,} rows.")
+    st.caption("These are candidates to check, not proven errors.")
+    with st.expander("View logic"):
+        st.write(METHOD)
 
 
 def _pick(suggestion: str):
@@ -64,6 +98,16 @@ def render(df, data_id: str):
         return
     if "error" in outcome:
         st.error(outcome["error"])
+        return
+    if "extremes" in outcome:
+        _show_anomalies(outcome)
+        return
+    if "insights" in outcome:
+        for item in outcome["insights"]:
+            st.markdown("- " + item.replace("$", "\\$"))
+        with st.expander("View the computed facts"):
+            st.json(outcome["facts"])
+            st.caption(f"Written by {outcome['provider']}")
         return
 
     answer = outcome["answer"]

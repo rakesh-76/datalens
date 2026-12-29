@@ -148,4 +148,6 @@ def suggest_questions(df: pd.DataFrame) -> list[str]:
         questions.append(f"Show the 5 rows with the highest {name(measure)}")
     elif categories:
         questions.append(f"How many rows are there for each {name(categories[0])}?")
+    questions.append("Find unusual patterns in this dataset")
+    questions.append("Summarize the key business insights")
     return questions
