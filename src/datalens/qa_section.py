@@ -4,6 +4,7 @@ import os
 import streamlit as st
 
 from datalens.llm.client import LLMError, generate
+from datalens.pipeline.charts import result_chart
 from datalens.pipeline.query import QueryError, ask, suggest_questions
 
 MAX_QUESTIONS = 30  # per session, to protect the free quota
@@ -78,6 +79,12 @@ def render(df, data_id: str):
             st.dataframe(result, hide_index=True)
         if answer.truncated:
             st.caption(f"Showing the first {len(result):,} rows.")
+    if result is not None and not result.empty:
+        figure, message = result_chart(result, answer.chart)
+        if figure:
+            st.plotly_chart(figure, key="answer_chart")
+        if message:
+            st.info(message)
     st.write(answer.explanation)
     if answer.retried:
         st.caption("The first query failed; it was corrected automatically.")

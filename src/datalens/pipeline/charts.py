@@ -74,3 +74,57 @@ def starter_charts(df: pd.DataFrame) -> list:
         title = f"Distribution of {measure}" + (" (log scale)" if skewed else "")
         figures.append(px.histogram(df, x=measure, nbins=40, log_y=bool(skewed), title=title))
     return figures
+
+
+def result_chart(result: pd.DataFrame, kind: str | None = None):
+    """Chart a query result. Return (figure, message); either can be None."""
+    numbers = [c for c in result.columns if column_kind(result[c]) == "number"]
+    dates = [c for c in result.columns if column_kind(result[c]) == "date"]
+    labels = [c for c in result.columns if c not in numbers]
+    requested = kind is not None
+
+    if kind is None:  # choose from the shape of the result
+        if len(result) < 2 or len(result.columns) > 3:
+            return None, None
+        if dates and numbers:
+            kind = "line"
+        elif len(labels) == 1 and len(numbers) == 1 and len(result) <= 30:
+            kind = "bar"
+        elif not labels and len(numbers) == 2:
+            kind = "scatter"
+        else:
+            return None, None
+
+    cannot = f"This result can't be drawn as a {kind} chart."
+    if result.empty or not numbers:
+        return None, cannot if requested else None
+
+    if kind == "histogram":
+        return px.histogram(result, x=numbers[-1], nbins=40), None
+    if kind == "box":
+        return px.box(result, x=labels[0] if labels else None, y=numbers[-1]), None
+    if kind == "scatter":
+        if len(numbers) < 2:
+            return None, cannot
+        return px.scatter(result, x=numbers[0], y=numbers[1]), None
+
+    if len(result.columns) < 2:
+        return None, cannot
+    x = dates[0] if dates else (labels[0] if labels else numbers[0])
+    values = [c for c in numbers if c != x]
+    if not values:
+        return None, cannot
+    y = values[0]
+
+    if kind == "pie":
+        data = result[[x, y]].dropna()
+        if (data[y] < 0).any() or data[y].sum() == 0:
+            return None, "A pie chart needs positive values."
+        if len(data) > 10:
+            data = data.sort_values(y, ascending=False)
+            other = pd.DataFrame({x: ["Other"], y: [data[y].iloc[9:].sum()]})
+            data = pd.concat([data.head(9), other], ignore_index=True)
+        return px.pie(data, names=x, values=y), None
+    if kind == "line":
+        return px.line(result.sort_values(x), x=x, y=y, markers=True), None
+    return px.bar(result, x=x, y=y), None
