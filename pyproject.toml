@@ -1,0 +1,26 @@
+[project]
+name = "datalens"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "rakesh-76", email = "126546183+rakesh-76@users.noreply.github.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "openpyxl>=3.1.5",
+    "pandas>=3.1.2",
+    "streamlit>=1.69.0",
+]
+
+[project.scripts]
+datalens = "datalens:main"
+
+[build-system]
+requires = ["uv_build>=0.12.5,<0.13.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]

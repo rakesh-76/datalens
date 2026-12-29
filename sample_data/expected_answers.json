@@ -1,0 +1,13 @@
+{
+  "rows": 510,
+  "duplicate_rows": 10,
+  "null_regions": 15,
+  "text_values_in_quantity": 5,
+  "outlier_order_ids": [
+    12,
+    158,
+    255
+  ],
+  "average_sales_without_duplicates": 77287.8,
+  "top_product_without_duplicates": "Laptop"
+}
