@@ -2,7 +2,7 @@
 
 Upload a CSV or Excel file, get a dashboard, and ask questions in plain English.
 
-**Live demo:** coming soon
+**Live demo:** https://datalens-askyourdata.streamlit.app/
 
 ![Home page](docs/screenshots/home.png)
 ![Dashboard](docs/screenshots/dashboard.png)
@@ -58,10 +58,13 @@ uv run pytest                        # tests
 uv run python scripts/evaluate.py    # accuracy check (uses API quota)
 ```
 
-Sample files are in `sample_data/`.
+## Try it with real data
+
+Download [`sample_data/online_retail_sample.xlsx`](sample_data/online_retail_sample.xlsx) and upload it to the live demo. It is a random sample of 10,000 transactions from [Online Retail](https://doi.org/10.24432/C5BW33) by Daqing Chen, UCI Machine Learning Repository ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), with an added `revenue` column (quantity × unit price). The other files in `sample_data/` are generated test data.
 
 ## Limitations
 
+- Files up to 25 MB; very large Excel files can take a minute or more to load
 - One sheet at a time, with a header row; no joins
 - No forecasting
 - Follow-up questions don't remember earlier ones

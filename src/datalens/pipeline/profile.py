@@ -5,6 +5,7 @@ from dataclasses import dataclass, field
 import pandas as pd
 
 THRESHOLD = 0.9  # share of values that must parse before a column changes type
+ID_NAME = re.compile(r"(^|_)(id|no|code)$")
 NUMBER_WITH_COMMAS = re.compile(r"^-?\d{1,3}(,\d{2,3})+(\.\d+)?$")
 DATE_LIKE = re.compile(r"^(\d{1,4})[-/.](\d{1,2})[-/.]\d{1,4}")
 
@@ -55,6 +56,11 @@ def profile(df: pd.DataFrame) -> tuple[pd.DataFrame, Report]:
             continue
         values = series.dropna()
         if values.empty:
+            continue
+
+        # IDs and codes such as 'C536379' are labels, not numbers with errors
+        if ID_NAME.search(str(column)) and _as_number(values).isna().any():
+            typed[column] = series.where(series.isna(), series.astype(str))
             continue
 
         parsed = _as_number(values)

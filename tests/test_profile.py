@@ -36,3 +36,8 @@ def test_starter_charts_skip_ids():
     typed, _ = profile(df)
     assert pick_measure(typed) == "sales"
     assert len(starter_charts(typed)) == 3
+
+
+def test_codes_with_letters_are_not_flagged():
+    typed, report = profile(pd.DataFrame({"invoice_no": [536365] * 19 + ["C536379"]}))
+    assert column_kind(typed["invoice_no"]) == "text" and not report.mixed
