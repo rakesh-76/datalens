@@ -68,7 +68,8 @@ def explorer(df):
     value = b.selectbox("Value", numbers, index=numbers.index(pick_measure(df) or numbers[0]))
     how = c.selectbox("Calculate", ["sum", "mean", "max", "count"])
     kind = d.selectbox("Chart", ["bar", "pie"])
-    data = df.groupby(group)[value].agg(how).reset_index(name="result").nlargest(15, "result")
+    data = df.groupby(group, dropna=False)[value].agg(how).reset_index(name="result").nlargest(15, "result")
+    data = data.fillna({group: "Unknown"})
     title = f"{how.title()} of {value} by {group}"
     if kind == "pie" and (data["result"] >= 0).all():
         figure = px.pie(data, names=group, values="result", hole=0.55, title=title)

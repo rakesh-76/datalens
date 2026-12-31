@@ -117,7 +117,7 @@ def result_chart(result: pd.DataFrame, kind: str | None = None):
     y = values[0]
 
     if kind == "pie":
-        data = result[[x, y]].dropna()
+        data = result[[x, y]].dropna(subset=[y]).fillna({x: "Unknown"})
         if (data[y] < 0).any() or data[y].sum() == 0:
             return None, "A pie chart needs positive values."
         if len(data) > 10:

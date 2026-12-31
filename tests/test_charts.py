@@ -39,3 +39,8 @@ def test_histogram_keeps_more_than_the_table_limit():
     reply = '{"sql": "SELECT v FROM data", "explanation": "x", "chart": "histogram"}'
     answer = ask(df, "q", lambda prompt: (reply, "Fake"))
     assert answer.chart == "histogram" and len(answer.result) == 1500
+
+
+def test_pie_shows_missing_labels_as_unknown():
+    df = pd.DataFrame({"region": ["N", None], "total": [10, 5]})
+    assert "Unknown" in result_chart(df, "pie")[0].data[0].labels
