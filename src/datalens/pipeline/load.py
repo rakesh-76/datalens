@@ -29,7 +29,9 @@ def clean_column_names(columns) -> list[str]:
     seen: set[str] = set()
     result = []
     for position, column in enumerate(columns, start=1):
-        base = re.sub(r"\W+", "_", str(column).strip().lower()).strip("_")
+        # Split CamelCase first, so InvoiceNo becomes invoice_no
+        words = re.sub(r"(?<=[a-z0-9])(?=[A-Z])", "_", str(column).strip())
+        base = re.sub(r"\W+", "_", words.lower()).strip("_")
         if not base or base.startswith("unnamed"):
             base = f"column_{position}"
         name, n = base, 2

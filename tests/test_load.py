@@ -40,3 +40,8 @@ def test_non_utf8_csv():
 def test_bad_files_raise_load_error(data, name):
     with pytest.raises(LoadError):
         load_table(data, name)
+
+
+def test_camel_case_names_are_split():
+    names = clean_column_names(["InvoiceNo", "CustomerID", "UnitPrice", "SALES"])
+    assert names == ["invoice_no", "customer_id", "unit_price", "sales"]
