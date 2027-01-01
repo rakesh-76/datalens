@@ -1,6 +1,8 @@
 # DataLens
 
-Upload a CSV or Excel file, get a dashboard, and ask questions in plain English.
+**DataLens is an AI-powered data analysis web app** that turns a spreadsheet into an interactive dashboard you can talk to.
+
+Upload a CSV or Excel file and DataLens checks its quality, builds starter charts and summary figures, and lets you ask questions in plain English, such as *"Which product has the highest revenue?"* or *"Find unusual patterns in this dataset."* An LLM (Google Gemini, with Groq as an optional backup) translates questions into SQL, which DuckDB runs on your data. The numbers come from the query rather than the model, and you can view the SQL behind each answer.
 
 **Live demo:** https://datalens-askyourdata.streamlit.app/
 
